@@ -1,0 +1,300 @@
+============================================================
+ADVANCED INTELLIGENCE UPGRADE – SHIPSHEET AI
+============================================================
+
+You are extending the existing ShipSheet full-stack project.
+
+Upgrade it into a high-tech intelligent logistics platform by adding the following advanced modules.
+
+Build step-by-step. Do NOT generate everything at once.
+
+============================================================
+1️⃣ ML-BASED ADDRESS RISK PREDICTION MODULE
+============================================================
+
+Replace pure rule-based scoring with a Logistic Regression–style probabilistic risk model (simplified simulation allowed).
+
+OBJECTIVE:
+Predict shipment failure probability (0–100%).
+
+Add new fields to Addresses table:
+
+failure_probability FLOAT
+risk_category TEXT (low | medium | high)
+
+MODEL REQUIREMENTS:
+
+Implement weighted scoring formula:
+
+z = (w1*missing_pincode) +
+    (w2*invalid_phone) +
+    (w3*missing_state) +
+    (w4*short_address) +
+    (w5*special_chars) +
+    bias
+
+Apply sigmoid function:
+
+probability = 1 / (1 + e^-z)
+
+Convert to percentage.
+
+RISK CATEGORIES:
+
+0–30% → Low
+31–70% → Medium
+71–100% → High
+
+TRAINABLE WEIGHTS:
+
+Create new table:
+
+RiskModelWeights
+id
+missing_pincode_weight
+invalid_phone_weight
+missing_state_weight
+short_address_weight
+special_char_weight
+bias
+updated_at
+
+Store weights in DB.
+
+Adaptive Learning Simulation:
+
+After each batch:
+If many high-risk shipments → slightly increase weight values.
+Simulate basic gradient adjustment.
+
+Explainable in viva as:
+“Logistic Regression–inspired probabilistic classification model.”
+
+============================================================
+2️⃣ SMART ADDRESS AUTOCORRECTION ENGINE
+============================================================
+
+Add intelligent correction system.
+
+FEATURES:
+
+State Dictionary Validation:
+Create list of valid Indian states.
+If state not matched → suggest closest match.
+
+Fuzzy City Matching:
+Use Levenshtein distance.
+If similarity > threshold:
+Suggest correction.
+
+Example:
+Input: “Chenai”
+Suggest: “Chennai”
+
+Pincode-to-State Cross Verification:
+If pincode does not match state:
+Add warning suggestion.
+
+Store correction suggestions in:
+
+suggestions JSON array.
+
+Add new field:
+
+autocorrected BOOLEAN
+
+UI:
+Show “Suggested Correction” badge.
+Allow user to accept correction before final batch confirmation.
+
+============================================================
+3️⃣ ADDRESS CLUSTERING & GEO-GROUPING
+============================================================
+
+Implement batch-level clustering.
+
+Group shipments by:
+
+City
+Pincode
+Region (derived from state grouping)
+
+Create clustering service:
+
+Calculate:
+City frequency distribution
+Top 3 dominant cities
+Pincode concentration heatmap
+
+Add dashboard widget:
+
+“70% shipments concentrated in 3 cities”
+
+Use Recharts to visualize:
+
+Pie chart (city distribution)
+Bar chart (pincode clusters)
+
+Explain in viva:
+“Implemented unsupervised clustering via grouping & aggregation.”
+
+============================================================
+4️⃣ ROUTE OPTIMIZATION SIMULATION MODULE
+============================================================
+
+Add algorithmic optimization layer.
+
+Objective:
+Reduce simulated delivery travel distance.
+
+Algorithm:
+
+For shipments in same city:
+Sort by pincode ascending.
+Group nearby pincodes.
+Create optimized delivery order.
+
+Use greedy nearest-neighbor logic based on numeric pincode difference.
+
+Create:
+
+optimized_route_order INT field in Addresses table.
+
+Add dashboard view:
+
+“Optimized Delivery Sequence”
+
+Explain in viva:
+“Implemented greedy route optimization algorithm to minimize travel cost.”
+
+Even without maps API.
+
+============================================================
+5️⃣ TIME-SERIES ERROR TREND ANALYSIS
+============================================================
+
+Implement predictive analytics module.
+
+Track over time:
+
+Error rate per batch
+Duplicate rate per batch
+High-risk percentage trend
+
+Create analytics service:
+
+Store batch summary metrics.
+
+Apply Moving Average Formula:
+
+Next_Predicted_Error =
+(Average of last 3 batch error percentages)
+
+Display prediction card:
+
+“Predicted error rate for next batch: 12%”
+
+Use line chart for:
+Error trend over time.
+
+Explain in viva:
+“Implemented time-series moving average forecasting.”
+
+============================================================
+AUTHENTICATION FIXES
+============================================================
+
+Fix current authentication behavior.
+
+REQUIREMENTS:
+
+1. Clicking “Sign Up” must NOT redirect directly to dashboard.
+
+2. When user clicks:
+“Continue with Google”
+
+Only after successful Google OAuth authentication,
+and verified account selection,
+redirect to dashboard.
+
+3. If authentication fails → stay on login page.
+
+4. On logout:
+Destroy session.
+Redirect to Landing Page (Home Page).
+
+5. Protect dashboard route using Supabase session validation.
+
+6. Prevent unauthorized access by URL typing.
+
+============================================================
+UI THEME FIX
+============================================================
+
+DO NOT use black background.
+
+Use LIGHT VIOLET THEME.
+
+Background:
+
+Soft lavender gradient
+Light glassmorphism
+White + light violet blend
+
+Remove dark theme completely.
+
+Primary colors:
+
+#7C3AED
+#8B5CF6
+#C4B5FD (light lavender)
+#F5F3FF (background)
+
+Keep:
+
+Modern SaaS feel
+Soft shadows
+Rounded-xl cards
+Framer Motion transitions
+Floating subtle shapes (light violet, not dark)
+
+============================================================
+PERFORMANCE CONSTRAINTS
+============================================================
+
+- Cache risk model weights in memory during batch processing.
+- Limit fuzzy matching to threshold distance.
+- Limit route optimization to same-city batches.
+- Use indexed queries for historical analytics.
+- Avoid recalculating time-series repeatedly.
+
+============================================================
+UPDATED SYSTEM TITLE
+============================================================
+
+ShipSheet AI – Intelligent Logistics Risk Prediction and Optimization Platform
+
+============================================================
+FINAL EXPECTED SYSTEM CAPABILITIES
+============================================================
+
+✔ Google OAuth authentication (proper flow)
+✔ Intelligent risk probability prediction
+✔ Adaptive weighted model
+✔ Smart address autocorrection
+✔ Fuzzy city validation
+✔ Pincode-state cross verification
+✔ Shipment clustering & geo insights
+✔ Route optimization simulation
+✔ Time-series forecasting
+✔ Excel export with default sender
+✔ PDF labels with aligned From/To
+✔ Professional light violet SaaS UI
+✔ Secure route protection
+✔ Proper logout redirect to home page
+
+Build in phases.
+Do not generate everything at once.
+Maintain clean modular architecture.
+
+END OF ADVANCED EXTENSION
