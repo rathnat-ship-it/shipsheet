@@ -119,6 +119,16 @@ export async function registerRoutes(
       const parsedAddresses = [];
       let valid = 0, errors = 0;
 
+      // Risk Prediction Module (Phase 2)
+      const weights = {
+        pincode: 25,
+        phone: 20,
+        state: 15,
+        address: 10,
+        special: 5,
+        bias: 0
+      };
+
       for (let i = 0; i < lines.length; i++) {
         const line = lines[i];
         const parts = line.split(',');
@@ -126,30 +136,49 @@ export async function registerRoutes(
         const phone = parts[1] || '';
         const addressLine = parts[2] || line;
         
-        let score = 100;
+        let z_val = weights.bias;
         const suggestions = [];
-        let status = 'valid';
-
-        if (phone.length < 10) {
-          score -= 20;
+        
+        if (!phone || phone.length < 10) {
+          z_val += weights.phone;
           suggestions.push("Invalid phone length");
         }
-        if (addressLine.length < 10) {
-          score -= 10;
+        if (!addressLine || addressLine.length < 10) {
+          z_val += weights.address;
           suggestions.push("Address appears incomplete");
         }
-        if (score < 70) status = 'high_risk';
-        else if (score < 90) status = 'warning';
+        // Simplified regex for special characters
+        if (/[!@#$%^&*()]/.test(addressLine)) {
+          z_val += weights.special;
+          suggestions.push("Special characters detected");
+        }
 
-        if (status === 'valid') valid++;
-        if (status === 'high_risk') errors++;
+        // Sigmoid function for probability
+        const prob = 1 / (1 + Math.exp(-z_val / 10)); // Scaled z for better spread
+        const probPct = Math.round(prob * 100);
+        
+        let status = 'valid';
+        let riskCategory = 'low';
+        
+        if (probPct > 70) {
+          status = 'high_risk';
+          riskCategory = 'high';
+          errors++;
+        } else if (probPct > 30) {
+          status = 'warning';
+          riskCategory = 'medium';
+        } else {
+          valid++;
+        }
 
         parsedAddresses.push({
           batchId: batch.id,
           name,
           phone,
           addressLine,
-          score,
+          score: 100 - probPct,
+          failureProbability: probPct,
+          riskCategory,
           validationStatus: status,
           suggestions,
           duplicateType: 'none',

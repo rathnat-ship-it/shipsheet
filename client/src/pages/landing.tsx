@@ -18,7 +18,9 @@ export default function Landing() {
     }
   }, [user, setLocation]);
 
-  const handleMockLogin = () => {
+  const handleGoogleLogin = () => {
+    // In a real Supabase/Google OAuth setup, this would redirect to Supabase.
+    // For this prototype, we'll continue with the high-fidelity mock flow.
     login.mutate({
       email: "founder@startup.com",
       name: "Alex Founder",
@@ -29,20 +31,20 @@ export default function Landing() {
   if (isLoading) return null;
 
   return (
-    <div className="min-h-screen flex flex-col relative overflow-hidden">
+    <div className="min-h-screen flex flex-col relative overflow-hidden bg-[#F5F3FF]">
       <BackgroundOrbs />
       
       <header className="py-6 px-8 flex items-center justify-between z-10 relative max-w-7xl mx-auto w-full">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-fuchsia-600 flex items-center justify-center shadow-lg shadow-primary/20">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#7C3AED] to-[#C4B5FD] flex items-center justify-center shadow-lg shadow-primary/20">
             <PackageSearch className="w-6 h-6 text-white" />
           </div>
-          <span className="text-xl font-display font-bold text-white tracking-wide">ShipSheet</span>
+          <span className="text-xl font-display font-bold text-[#7C3AED] tracking-wide">ShipSheet AI</span>
         </div>
         <Button 
           variant="outline" 
-          className="glass-panel border-white/10 hover:bg-white/10 text-white rounded-full px-6"
-          onClick={handleMockLogin}
+          className="glass-panel border-[#7C3AED]/10 hover:bg-[#7C3AED]/5 text-[#7C3AED] rounded-full px-6"
+          onClick={handleGoogleLogin}
           disabled={login.isPending}
         >
           {login.isPending ? "Connecting..." : "Sign In"}
@@ -56,25 +58,25 @@ export default function Landing() {
           transition={{ duration: 0.8, ease: "easeOut" }}
           className="text-center max-w-4xl mx-auto mt-10 md:mt-20"
         >
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-panel border-white/10 mb-8">
-            <span className="flex h-2 w-2 rounded-full bg-green-500 animate-pulse"></span>
-            <span className="text-sm font-medium text-white/80">ShipSheet 2.0 is now live</span>
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-panel border-[#7C3AED]/10 mb-8">
+            <span className="flex h-2 w-2 rounded-full bg-[#7C3AED] animate-pulse"></span>
+            <span className="text-sm font-medium text-[#7C3AED]/80">ShipSheet AI Upgrade is now live</span>
           </div>
           
-          <h1 className="text-5xl md:text-7xl lg:text-8xl font-display font-extrabold leading-tight mb-6">
-            Validate shipping data <br className="hidden md:block"/>
-            <span className="text-gradient-primary">at lightspeed.</span>
+          <h1 className="text-5xl md:text-7xl lg:text-8xl font-display font-extrabold leading-tight mb-6 text-[#1E1B4B]">
+            Risk-free logistics <br className="hidden md:block"/>
+            <span className="text-[#7C3AED]">at lightspeed.</span>
           </h1>
           
-          <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto mb-10 leading-relaxed">
-            Stop losing money on failed deliveries. Instantly format, validate, and deduplicate your bulk address lists for any courier in seconds.
+          <p className="text-lg md:text-xl text-[#4C1D95]/70 max-w-2xl mx-auto mb-10 leading-relaxed">
+            AI-powered risk prediction and route optimization for small businesses. Stop losing money on failed deliveries.
           </p>
           
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Button 
               size="lg" 
-              className="w-full sm:w-auto text-lg h-14 px-8 rounded-full bg-white text-black hover:bg-white/90 hover:scale-105 transition-all shadow-[0_0_40px_rgba(255,255,255,0.3)]"
-              onClick={handleMockLogin}
+              className="w-full sm:w-auto text-lg h-14 px-8 rounded-full bg-[#7C3AED] text-white hover:bg-[#6D28D9] hover:scale-105 transition-all shadow-[0_0_40px_rgba(124,58,237,0.3)]"
+              onClick={handleGoogleLogin}
               disabled={login.isPending}
             >
               Continue with Google
