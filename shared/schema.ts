@@ -26,6 +26,12 @@ export const batches = pgTable("batches", {
   validRecords: integer("valid_records").default(0),
   duplicateCount: integer("duplicate_count").default(0),
   errorCount: integer("error_count").default(0),
+  metadata: json("metadata").$type<{
+    cityDistribution?: Record<string, number>;
+    pincodeDistribution?: Record<string, number>;
+    topCities?: string[];
+    concentration?: string;
+  }>(),
   createdAt: timestamp("created_at").defaultNow(),
 });
 

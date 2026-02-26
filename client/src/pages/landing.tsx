@@ -92,16 +92,16 @@ export default function Landing() {
           className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto mt-24 mb-20 w-full"
         >
           {[
-            { icon: Zap, title: "Instant Formatting", desc: "Maps your messy CSVs to perfect courier-specific formats." },
-            { icon: ShieldCheck, title: "Smart Validation", desc: "Flags missing pincodes and highlights probable duplicates." },
-            { icon: CheckCircle2, title: "Export Anywhere", desc: "Generate perfectly formatted PDFs and Excel files instantly." }
+            { icon: Zap, title: "AI Risk Prediction", desc: "ML-powered failure probability scoring for every address." },
+            { icon: ShieldCheck, title: "Smart Autocorrection", desc: "Fuzzy matching and pincode validation to fix typos instantly." },
+            { icon: CheckCircle2, title: "Geo Clustering", desc: "Visual insights into your shipping density and distribution." }
           ].map((feature, i) => (
-            <GlassCard key={i} className="text-center p-8 flex flex-col items-center gap-4 hoverEffect">
-              <div className="w-14 h-14 rounded-full bg-primary/20 flex items-center justify-center border border-primary/30 text-primary">
+            <GlassCard key={i} className="text-center p-8 flex flex-col items-center gap-4 border-none shadow-sm hover:shadow-md transition-shadow">
+              <div className="w-14 h-14 rounded-full bg-[#7C3AED]/10 flex items-center justify-center border border-[#7C3AED]/20 text-[#7C3AED]">
                 <feature.icon className="w-7 h-7" />
               </div>
-              <h3 className="text-xl font-bold text-white">{feature.title}</h3>
-              <p className="text-muted-foreground">{feature.desc}</p>
+              <h3 className="text-xl font-bold text-[#1E1B4B]">{feature.title}</h3>
+              <p className="text-[#4C1D95]/70">{feature.desc}</p>
             </GlassCard>
           ))}
         </motion.div>

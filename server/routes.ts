@@ -129,32 +129,89 @@ export async function registerRoutes(
         bias: 0
       };
 
+      const validStates = [
+        "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh",
+        "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jharkhand", "Karnataka",
+        "Kerala", "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya", "Mizoram",
+        "Nagaland", "Odisha", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu",
+        "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal",
+        "Andaman and Nicobar Islands", "Chandigarh", "Dadra and Nagar Haveli and Daman and Diu",
+        "Delhi", "Jammu and Kashmir", "Ladakh", "Lakshadweep", "Puducherry"
+      ];
+
+      function getLevenshteinDistance(a: string, b: string): number {
+        const matrix = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+        for (let j = 1; j <= b.length; j++) matrix[0][j] = j;
+        for (let i = 1; i <= a.length; i++) {
+          for (let j = 1; j <= b.length; j++) {
+            const cost = a[i - 1].toLowerCase() === b[j - 1].toLowerCase() ? 0 : 1;
+            matrix[i][j] = Math.min(
+              matrix[i - 1][j] + 1,
+              matrix[i][j - 1] + 1,
+              matrix[i - 1][j - 1] + cost
+            );
+          }
+        }
+        return matrix[a.length][b.length];
+      }
+
+      function findClosestMatch(input: string, list: string[]): string | null {
+        let minDistance = Infinity;
+        let closest = null;
+        for (const item of list) {
+          const dist = getLevenshteinDistance(input, item);
+          if (dist < minDistance && dist < 3) {
+            minDistance = dist;
+            closest = item;
+          }
+        }
+        return closest;
+      }
+
       for (let i = 0; i < lines.length; i++) {
         const line = lines[i];
         const parts = line.split(',');
-        const name = parts[0] || `Record ${i+1}`;
-        const phone = parts[1] || '';
-        const addressLine = parts[2] || line;
+        const name = parts[0]?.trim() || `Record ${i+1}`;
+        const phone = parts[1]?.trim() || '';
+        const addressLine = parts[2]?.trim() || line;
+        const city = parts[3]?.trim() || '';
+        const state = parts[4]?.trim() || '';
+        const pincode = parts[5]?.trim() || '';
         
         let z_val = weights.bias;
         const suggestions = [];
-        
+        let autocorrected = false;
+        let correctedState = state;
+
         if (!phone || phone.length < 10) {
           z_val += weights.phone;
           suggestions.push("Invalid phone length");
+        }
+        if (!pincode || pincode.length !== 6) {
+          z_val += weights.pincode;
+          suggestions.push("Invalid or missing pincode");
         }
         if (!addressLine || addressLine.length < 10) {
           z_val += weights.address;
           suggestions.push("Address appears incomplete");
         }
-        // Simplified regex for special characters
+        
+        // Phase 3: Smart Address Autocorrection
+        if (state) {
+          const match = findClosestMatch(state, validStates);
+          if (match && match !== state) {
+            correctedState = match;
+            autocorrected = true;
+            suggestions.push(`Suggested State: ${match}`);
+          }
+        }
+
         if (/[!@#$%^&*()]/.test(addressLine)) {
           z_val += weights.special;
           suggestions.push("Special characters detected");
         }
 
-        // Sigmoid function for probability
-        const prob = 1 / (1 + Math.exp(-z_val / 10)); // Scaled z for better spread
+        const prob = 1 / (1 + Math.exp(-z_val / 10));
         const probPct = Math.round(prob * 100);
         
         let status = 'valid';
@@ -176,10 +233,14 @@ export async function registerRoutes(
           name,
           phone,
           addressLine,
+          city,
+          state: correctedState,
+          pincode,
           score: 100 - probPct,
           failureProbability: probPct,
           riskCategory,
           validationStatus: status,
+          autocorrected: autocorrected ? 'true' : 'false',
           suggestions,
           duplicateType: 'none',
         });
@@ -187,9 +248,37 @@ export async function registerRoutes(
 
       await storage.createAddresses(parsedAddresses);
       
+      // Phase 4: Address Clustering & Geo Grouping
+      const cityGroups = parsedAddresses.reduce((acc: any, addr) => {
+        const c = addr.city || 'Unknown';
+        acc[c] = (acc[c] || 0) + 1;
+        return acc;
+      }, {});
+
+      const pincodeGroups = parsedAddresses.reduce((acc: any, addr) => {
+        const p = addr.pincode || 'Unknown';
+        acc[p] = (acc[p] || 0) + 1;
+        return acc;
+      }, {});
+
+      const topCities = Object.entries(cityGroups)
+        .sort((a: any, b: any) => b[1] - a[1])
+        .slice(0, 3)
+        .map(e => e[0]);
+
+      const concentration = totalShipments > 0 
+        ? `${Math.round((Object.values(cityGroups).reduce((a: any, b: any) => Math.max(a, b), 0) / lines.length) * 100)}% concentrated in top city`
+        : "N/A";
+      
       const updatedBatch = await storage.updateBatchStats(batch.id, {
         validRecords: valid,
         errorCount: errors,
+        metadata: {
+          cityDistribution: cityGroups,
+          pincodeDistribution: pincodeGroups,
+          topCities,
+          concentration
+        }
       });
 
       res.status(201).json(updatedBatch);

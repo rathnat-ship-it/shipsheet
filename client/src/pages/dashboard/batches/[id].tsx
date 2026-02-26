@@ -67,10 +67,10 @@ export default function BatchDetailPage() {
 
   const getStatusColor = (status: string | null) => {
     switch (status) {
-      case 'valid': return 'bg-green-500/10 border-green-500/20 text-green-400';
-      case 'warning': return 'bg-yellow-500/10 border-yellow-500/20 text-yellow-400';
-      case 'high_risk': return 'bg-red-500/10 border-red-500/20 text-red-400';
-      default: return 'bg-white/5 border-white/10 text-white/70';
+      case 'valid': return 'bg-emerald-100 border-emerald-200 text-emerald-700';
+      case 'warning': return 'bg-amber-100 border-amber-200 text-amber-700';
+      case 'high_risk': return 'bg-rose-100 border-rose-200 text-rose-700';
+      default: return 'bg-slate-100 border-slate-200 text-slate-700';
     }
   };
 
@@ -94,10 +94,10 @@ export default function BatchDetailPage() {
 
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
           <div>
-            <h1 className="text-3xl font-display font-bold text-white mb-2">
-              Batch <span className="text-primary uppercase text-lg ml-2 px-3 py-1 rounded-full bg-primary/20 border border-primary/30 align-middle">{batch.courierType}</span>
+            <h1 className="text-3xl font-display font-bold text-[#1E1B4B] mb-2">
+              Batch <span className="text-[#7C3AED] uppercase text-lg ml-2 px-3 py-1 rounded-full bg-[#7C3AED]/10 border border-[#7C3AED]/20 align-middle">{batch.courierType}</span>
             </h1>
-            <p className="text-muted-foreground text-sm">
+            <p className="text-[#4C1D95]/60 text-sm">
               Processed on {new Date(batch.createdAt!).toLocaleString()} • ID: <span className="font-mono text-xs opacity-70">{batch.id}</span>
             </p>
           </div>
@@ -160,33 +160,43 @@ export default function BatchDetailPage() {
                 {addresses.map((addr) => (
                   <tr key={addr.id} className="hover:bg-white/[0.02] transition-colors">
                     <td className="px-6 py-4">
-                      <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium border ${getStatusColor(addr.validationStatus)}`}>
-                        {getStatusIcon(addr.validationStatus)}
-                        <span className="capitalize">{addr.validationStatus?.replace('_', ' ')}</span>
-                      </div>
-                      {addr.duplicateType !== 'none' && (
-                        <div className="mt-1 text-[10px] text-yellow-400/80 uppercase">
-                          {addr.duplicateType} dup
+                      <div className="flex flex-col gap-1">
+                        <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium border ${getStatusColor(addr.validationStatus)}`}>
+                          {getStatusIcon(addr.validationStatus)}
+                          <span className="capitalize">{addr.validationStatus?.replace('_', ' ')}</span>
                         </div>
-                      )}
+                        {addr.autocorrected === 'true' && (
+                          <div className="text-[10px] text-amber-600 font-bold uppercase flex items-center gap-1">
+                             Autocorrected
+                          </div>
+                        )}
+                        {addr.duplicateType !== 'none' && (
+                          <div className="text-[10px] text-amber-500 uppercase">
+                            {addr.duplicateType} dup
+                          </div>
+                        )}
+                      </div>
                     </td>
-                    <td className="px-6 py-4 font-medium text-white">{addr.name}</td>
-                    <td className="px-6 py-4 text-muted-foreground">{addr.phone || '-'}</td>
-                    <td className="px-6 py-4 max-w-[250px] truncate text-muted-foreground" title={addr.addressLine}>
+                    <td className="px-6 py-4 font-medium text-[#1E1B4B]">{addr.name}</td>
+                    <td className="px-6 py-4 text-[#4C1D95]/70">{addr.phone || '-'}</td>
+                    <td className="px-6 py-4 max-w-[250px] truncate text-[#4C1D95]/70" title={addr.addressLine}>
                       {addr.addressLine}
                     </td>
-                    <td className="px-6 py-4 text-muted-foreground">
-                      {addr.city}, {addr.state} <span className="text-white/70 ml-1">{addr.pincode}</span>
+                    <td className="px-6 py-4 text-[#4C1D95]/70">
+                      {addr.city}, {addr.state} <span className="text-[#1E1B4B]/70 ml-1">{addr.pincode}</span>
                     </td>
                     <td className="px-6 py-4">
-                      <div className="flex items-center gap-2">
-                        <div className="w-16 h-1.5 bg-white/10 rounded-full overflow-hidden">
-                          <div 
-                            className={`h-full rounded-full ${addr.score! >= 90 ? 'bg-green-500' : addr.score! >= 60 ? 'bg-yellow-500' : 'bg-red-500'}`}
-                            style={{ width: `${addr.score}%` }}
-                          />
+                      <div className="flex flex-col gap-1.5">
+                        <div className="flex items-center gap-2">
+                          <div className="w-16 h-1.5 bg-[#7C3AED]/10 rounded-full overflow-hidden">
+                            <div 
+                              className={`h-full rounded-full ${addr.score! >= 90 ? 'bg-emerald-500' : addr.score! >= 60 ? 'bg-amber-500' : 'bg-rose-500'}`}
+                              style={{ width: `${addr.score}%` }}
+                            />
+                          </div>
+                          <span className="text-xs font-mono text-[#4C1D95]/70">{addr.score}</span>
                         </div>
-                        <span className="text-xs font-mono text-white/70">{addr.score}</span>
+                        <span className="text-[10px] font-bold text-[#7C3AED]">{addr.failureProbability}% AI Risk</span>
                       </div>
                     </td>
                   </tr>
