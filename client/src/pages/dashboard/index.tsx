@@ -6,13 +6,23 @@ import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer,
   PieChart, Pie, Cell, Legend
 } from 'recharts';
-import { Package, AlertTriangle, Copy, CheckCircle2, ArrowRight } from "lucide-react";
-import { Link } from "wouter";
+import { Package, AlertTriangle, Copy, CheckCircle2, ArrowRight, Zap, FileSpreadsheet } from "lucide-react";
+import { Link, useLocation } from "wouter";
+import { useUser } from "@/hooks/use-auth";
+import { useEffect } from "react";
 
 export default function DashboardOverview() {
-  const { data: batches, isLoading } = useBatches();
+  const { data: user, isLoading: userLoading } = useUser();
+  const { data: batches, isLoading: batchesLoading } = useBatches();
+  const [, setLocation] = useLocation();
 
-  if (isLoading) {
+  useEffect(() => {
+    if (!userLoading && !user) {
+      setLocation("/landing");
+    }
+  }, [user, userLoading, setLocation]);
+
+  if (userLoading || batchesLoading) {
     return (
       <DashboardLayout>
         <div className="flex items-center justify-center h-full">
@@ -22,11 +32,14 @@ export default function DashboardOverview() {
     );
   }
 
-  // Aggregate metrics
-  const totalShipments = batches?.reduce((acc, b) => acc + (b.totalRecords || 0), 0) || 0;
-  const totalErrors = batches?.reduce((acc, b) => acc + (b.errorCount || 0), 0) || 0;
-  const totalDuplicates = batches?.reduce((acc, b) => acc + (b.duplicateCount || 0), 0) || 0;
-  const errorRate = totalShipments > 0 ? ((totalErrors / totalShipments) * 100).toFixed(1) : 0;
+  if (!user) return null;
+
+  // Aggregate metrics with defensive checks
+  const safeBatches = batches || [];
+  const totalShipments = safeBatches.reduce((acc, b) => acc + (b.totalRecords || 0), 0);
+  const totalErrors = safeBatches.reduce((acc, b) => acc + (b.errorCount || 0), 0);
+  const totalDuplicates = safeBatches.reduce((acc, b) => acc + (b.duplicateCount || 0), 0);
+  const errorRate = totalShipments > 0 ? ((totalErrors / totalShipments) * 100).toFixed(1) : "0.0";
 
   // Real chart data based on batches
   const lineData = batches?.slice(-5).map(b => ({
