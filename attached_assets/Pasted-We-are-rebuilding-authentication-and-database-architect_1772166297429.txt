@@ -1,0 +1,212 @@
+We are rebuilding authentication and database architecture safely.
+
+⚠️ DO NOT rewrite the entire app.
+⚠️ DO NOT remove existing UI components.
+⚠️ DO NOT break routing.
+⚠️ Only implement structured improvements step-by-step.
+
+PHASE 1 — Fix Dashboard Crash
+
+Install lucide-react if missing.
+
+In dashboard file, properly import icons used.
+
+Ensure no icon component is used without import.
+
+Add defensive null checks before rendering dashboard content.
+
+Wrap dashboard data fetching inside useEffect with empty dependency array.
+
+Prevent rendering if session is null.
+
+PHASE 2 — Install and Configure Supabase
+
+Install:
+
+@supabase/supabase-js
+
+Create file:
+client/src/lib/supabaseClient.ts
+
+Add:
+
+createClient initialization
+
+Use environment variables:
+VITE_SUPABASE_URL
+VITE_SUPABASE_ANON_KEY
+
+Do NOT hardcode credentials.
+
+PHASE 3 — Authentication System
+
+Create routes:
+
+/login
+
+/signup
+
+SIGNUP PAGE MUST INCLUDE:
+
+Email input
+
+Password input
+
+Google OAuth button
+
+Email validation (regex)
+
+Error state
+
+Loading state
+
+No redirect unless auth success
+
+Use:
+supabase.auth.signUp()
+
+For Google:
+supabase.auth.signInWithOAuth({ provider: "google" })
+
+LOGIN PAGE MUST INCLUDE:
+
+Email
+
+Password
+
+Google login
+
+Error handling
+
+Loading state
+
+Redirect only after valid session
+
+Use:
+supabase.auth.signInWithPassword()
+
+PHASE 4 — Session Protection
+
+Create AuthProvider context.
+
+Store session globally.
+
+On app load:
+
+Call supabase.auth.getSession()
+
+Listen to onAuthStateChange
+
+Protect dashboard route:
+
+If no session → redirect to /login
+
+Never allow dashboard render without session.
+
+PHASE 5 — Database Structure (Supabase SQL)
+
+Create tables safely.
+
+ALL tables must include:
+
+user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE
+
+Create:
+
+profiles
+
+addresses
+
+batches
+
+analytics
+
+risk_models
+
+Each table must include:
+
+id UUID PRIMARY KEY
+
+created_at timestamp default now()
+
+user_id foreign key
+
+PHASE 6 — Link Data to User
+
+When inserting data:
+
+Always attach:
+user_id: session.user.id
+
+When fetching:
+Filter:
+.eq("user_id", session.user.id)
+
+Never fetch global data.
+
+PHASE 7 — Crash Prevention Rules
+
+Implement:
+
+All async calls wrapped in try/catch
+
+Null checks before accessing user
+
+Conditional rendering if loading
+
+No direct async calls inside component body
+
+All data fetch inside useEffect
+
+Add fallback UI for errors
+
+Prevent infinite loops in useEffect
+
+Prevent duplicate DB migrations
+
+Prevent accessing undefined properties
+
+PHASE 8 — Data Persistence
+
+Ensure:
+
+After signup → user remains logged in
+
+After refresh → session restored
+
+All old activity tied to user_id
+
+No data mixing between users
+
+PHASE 9 — Environment Variables
+
+Add to Replit Secrets:
+
+VITE_SUPABASE_URL
+VITE_SUPABASE_ANON_KEY
+
+Do not expose in frontend code.
+
+PHASE 10 — Final Stability Check
+
+Verify:
+
+No runtime error
+
+No undefined icon error
+
+No dashboard crash
+
+No infinite re-render
+
+No session race condition
+
+No redirect loop
+
+No unhandled promise rejection
+
+No database permission error
+
+All features still work
+
+END OF PROMPT.
