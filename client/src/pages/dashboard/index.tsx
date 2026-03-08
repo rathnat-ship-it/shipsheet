@@ -43,7 +43,7 @@ export default function DashboardOverview() {
 
   // Real chart data based on batches
   const lineData = batches?.slice(-5).map(b => ({
-    name: new Date(b.createdAt!).toLocaleDateString(undefined, { weekday: 'short' }),
+    name: b.createdAt ? new Date(b.createdAt).toLocaleDateString(undefined, { weekday: 'short' }) : "—",
     shipments: b.totalRecords || 0
   })) || [
     { name: 'Mon', shipments: 0 },
@@ -55,7 +55,8 @@ export default function DashboardOverview() {
 
   // Group by courier type for Pie Chart
   const courierCounts = batches?.reduce((acc: any, b) => {
-    acc[b.courierType] = (acc[b.courierType] || 0) + 1;
+    const key = b.courierType ?? "Unknown";
+    acc[key] = (acc[key] || 0) + 1;
     return acc;
   }, {}) || {};
   
@@ -103,7 +104,7 @@ export default function DashboardOverview() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           {statCards.map((stat, i) => (
-            <motion.div key={i} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.1 }}>
+            <motion.div key={stat.title} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.1 }}>
               <GlassCard hoverEffect className="flex items-center gap-4 border-none shadow-sm">
                 <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${stat.bg} ${stat.color}`}>
                   <stat.icon className="w-6 h-6" />
@@ -182,7 +183,7 @@ export default function DashboardOverview() {
               </h3>
               <div className="space-y-3">
                 {insights.map((insight, i) => (
-                  <div key={i} className="flex items-start gap-2 text-sm bg-white/10 p-3 rounded-lg backdrop-blur-sm">
+                  <div key={`${insight}-${i}`} className="flex items-start gap-2 text-sm bg-white/10 p-3 rounded-lg backdrop-blur-sm">
                     <CheckCircle2 className="w-4 h-4 mt-0.5 shrink-0" />
                     <p>{insight}</p>
                   </div>
@@ -206,10 +207,10 @@ export default function DashboardOverview() {
                     </div>
                     <div>
                       <p className="font-medium text-[#1E1B4B] group-hover:text-[#7C3AED] transition-colors">
-                        {batch.courierType.toUpperCase()} Batch
+                        {(batch.courierType ?? "unknown").toUpperCase()} Batch
                       </p>
                       <p className="text-sm text-[#4C1D95]/60">
-                        {new Date(batch.createdAt!).toLocaleDateString()} • {batch.totalRecords} records
+                        {(batch.createdAt ? new Date(batch.createdAt).toLocaleDateString() : "—")} • {batch.totalRecords} records
                       </p>
                     </div>
                   </div>

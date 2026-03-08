@@ -74,7 +74,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
             <img src={user.avatarUrl} alt={user.name} className="w-10 h-10 rounded-full border border-white/20" />
           ) : (
             <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold border border-primary/30">
-              {user.name.charAt(0).toUpperCase()}
+              {(user.name ? user.name.charAt(0) : user.email ? user.email.charAt(0) : "?").toUpperCase()}
             </div>
           )}
           <div className="flex flex-col truncate">

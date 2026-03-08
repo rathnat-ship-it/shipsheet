@@ -98,7 +98,7 @@ export default function BatchDetailPage() {
               Batch <span className="text-[#7C3AED] uppercase text-lg ml-2 px-3 py-1 rounded-full bg-[#7C3AED]/10 border border-[#7C3AED]/20 align-middle">{batch.courierType}</span>
             </h1>
             <p className="text-[#4C1D95]/60 text-sm">
-              Processed on {new Date(batch.createdAt!).toLocaleString()} • ID: <span className="font-mono text-xs opacity-70">{batch.id}</span>
+              Processed on {batch.createdAt ? new Date(batch.createdAt).toLocaleString() : "—"} • ID: <span className="font-mono text-xs opacity-70">{batch.id}</span>
             </p>
           </div>
           
@@ -190,13 +190,13 @@ export default function BatchDetailPage() {
                         <div className="flex items-center gap-2">
                           <div className="w-16 h-1.5 bg-[#7C3AED]/10 rounded-full overflow-hidden">
                             <div 
-                              className={`h-full rounded-full ${addr.score! >= 90 ? 'bg-emerald-500' : addr.score! >= 60 ? 'bg-amber-500' : 'bg-rose-500'}`}
-                              style={{ width: `${addr.score}%` }}
+                              className={`h-full rounded-full ${(addr.score ?? 0) >= 90 ? 'bg-emerald-500' : (addr.score ?? 0) >= 60 ? 'bg-amber-500' : 'bg-rose-500'}`}
+                              style={{ width: `${Math.max(0, Math.min(100, addr.score ?? 0))}%` }}
                             />
                           </div>
                           <span className="text-xs font-mono text-[#4C1D95]/70">{addr.score}</span>
                         </div>
-                        <span className="text-[10px] font-bold text-[#7C3AED]">{addr.failureProbability}% AI Risk</span>
+                        <span className="text-[10px] font-bold text-[#7C3AED]">{addr.failureProbability ?? 0}% AI Risk</span>
                       </div>
                     </td>
                   </tr>

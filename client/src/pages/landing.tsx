@@ -95,8 +95,8 @@ export default function Landing() {
             { icon: Zap, title: "AI Risk Prediction", desc: "ML-powered failure probability scoring for every address." },
             { icon: ShieldCheck, title: "Smart Autocorrection", desc: "Fuzzy matching and pincode validation to fix typos instantly." },
             { icon: CheckCircle2, title: "Geo Clustering", desc: "Visual insights into your shipping density and distribution." }
-          ].map((feature, i) => (
-            <GlassCard key={i} className="text-center p-8 flex flex-col items-center gap-4 border-none shadow-sm hover:shadow-md transition-shadow">
+          ].map((feature) => (
+            <GlassCard key={feature.title} className="text-center p-8 flex flex-col items-center gap-4 border-none shadow-sm hover:shadow-md transition-shadow">
               <div className="w-14 h-14 rounded-full bg-[#7C3AED]/10 flex items-center justify-center border border-[#7C3AED]/20 text-[#7C3AED]">
                 <feature.icon className="w-7 h-7" />
               </div>

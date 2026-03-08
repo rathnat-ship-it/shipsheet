@@ -3,17 +3,18 @@ import fs from "fs";
 import path from "path";
 
 export function serveStatic(app: Express) {
-  const distPath = path.resolve(__dirname, "public");
-  if (!fs.existsSync(distPath)) {
+  // Bundled server runs from dist/index.cjs, client build is in dist/public
+  const publicPath = path.join(__dirname, "public");
+  if (!fs.existsSync(publicPath)) {
     throw new Error(
-      `Could not find the build directory: ${distPath}, make sure to build the client first`,
+      `Could not find the build directory: ${publicPath}, make sure to run "npm run build" first`,
     );
   }
 
-  app.use(express.static(distPath));
+  app.use(express.static(publicPath));
 
-  // fall through to index.html if the file doesn't exist
-  app.use("/{*path}", (_req, res) => {
-    res.sendFile(path.resolve(distPath, "index.html"));
+  // SPA fallback: serve index.html for all non-API, non-static routes (Express 5 syntax)
+  app.get("/{*splat}", (_req, res) => {
+    res.sendFile(path.join(publicPath, "index.html"));
   });
 }

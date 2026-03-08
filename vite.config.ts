@@ -32,9 +32,11 @@ export default defineConfig({
     emptyOutDir: true,
   },
   server: {
-    fs: {
-      strict: true,
-      deny: ["**/.*"],
-    },
+  host: "localhost",
+  port: 5173,
+  fs: {
+    strict: true,
+    deny: ["**/.*"],
   },
+},
 });
