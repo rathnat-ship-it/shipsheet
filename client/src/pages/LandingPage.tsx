@@ -115,7 +115,7 @@ export function LandingPage() {
             href="mailto:shipsheetai.contact@gmail.com"
             className="text-primary hover:underline font-medium"
           >
-            shipsheetai.contact@gmail.com
+            contact.shipsheet@gmail.com
           </a>
         </div>
       </footer>
